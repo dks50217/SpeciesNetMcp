@@ -70,4 +70,4 @@ dotnet run --project samples/SpeciesNetMcp.Chat --launch-profile http    # 網�
 - `scan_folder` 會在照片資料夾寫入 CSV，資料夾必須可寫入；同一個資料夾不要同時掃描兩次。
 - Linux 上畫框需要 fontconfig 和字型（`apt install libfontconfig1 fonts-dejavu-core`），沒有的話仍會回傳文字結果。
 
-截圖中的範例照片取自 SpeciesNet repo 的 test data（Apache 2.0）。
+截圖中的範例照片取自 [SpeciesNet](https://github.com/google/cameratrapai) 的 test data（[Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)）。
