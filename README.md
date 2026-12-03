@@ -1,6 +1,6 @@
 # SpeciesNetMcp
 
-把 [Google SpeciesNet](https://github.com/google/cameratrapai) 包成 MCP server（.NET 10），讓 Claude 等 AI 工具能直接辨識野生動物照片、掃描自動相機資料夾。
+把 [Google SpeciesNet](https://github.com/google/cameratrapai) 包成 MCP server（.NET 10），讓 AI 工具辨識野生動物照片、掃描自動相機資料夾。
 
 ```
 AI 工具 / 範例 Client ──stdio => SpeciesNetMcp ──HTTP─ => SpeciesNet（Docker）
@@ -10,7 +10,7 @@ AI 工具 / 範例 Client ──stdio => SpeciesNetMcp ──HTTP─ => SpeciesN
 
 | 工具 | 用途 |
 |---|---|
-| `identify_photo` | 辨識單張照片，回傳物種、每個框的位置與物種，以及畫好框的圖片 |
+| `identify_photo` | 辨識單張照片，回傳物種、每個框的位置和物種，以及畫好框的圖 |
 | `scan_folder` | 辨識整個資料夾（含子資料夾），結果存成資料夾裡的 `speciesnet-results.csv`，中斷後可續跑 |
 | `find_photos` | 從掃描結果找出某物種的照片 |
 
@@ -31,33 +31,24 @@ AI 工具 / 範例 Client ──stdio => SpeciesNetMcp ──HTTP─ => SpeciesN
    claude mcp add speciesnet -e SpeciesNet__HostRoot=D:\CameraTraps -- dotnet run --project <repo>/src/SpeciesNetMcp
    ```
 
-   其他 MCP client 的設定方式相同：指令是 `dotnet run --project <repo>/src/SpeciesNetMcp`，環境變數 `SpeciesNet__HostRoot` 設成跟 `PHOTOS_DIR` 相同的資料夾。
+   其他 MCP client 用同樣的指令和環境變數。
 
 之後就能直接問：「掃描 D:\CameraTraps\CAM03，台灣拍的，有哪些動物？」
 
+SpeciesNet 不在 `localhost:8000` 時，設 `SpeciesNet__BaseUrl`。
+
 ## 範例 Client
 
-兩個都是對話式介面：你用自然語言提問，LLM（任何 OpenAI 相容 API）自己決定呼叫哪個工具。兩者都會自動啟動 MCP server，所以只要先完成上面的第 1 步。
+兩個對話式 Client，接任何 OpenAI 相容的 LLM，會自己啟動 MCP server，只要先完成上面的第 1 步。
 
 ```bash
-cd samples/SpeciesNetMcp.Desktop
-dotnet user-secrets set Chat:ApiKey <your key>    # 或設定 OPENAI_API_KEY，兩個範例共用
+dotnet user-secrets set Chat:ApiKey <your key> --project samples/SpeciesNetMcp.Desktop   # 或設 OPENAI_API_KEY，兩個範例共用
+
+dotnet run --project samples/SpeciesNetMcp.Desktop                       # 桌面版（Avalonia）
+dotnet run --project samples/SpeciesNetMcp.Chat --launch-profile http    # 網頁版，開 http://localhost:5241
 ```
 
-| 範例 | 執行 |
-|---|---|
-| 桌面版（Avalonia，Windows / Linux / macOS） | `dotnet run --project samples/SpeciesNetMcp.Desktop` |
-| 網頁版（Blazor Server） | `dotnet run --project samples/SpeciesNetMcp.Chat --launch-profile http`，開 http://localhost:5241 |
-
-模型與端點在各自的 `appsettings.json` 設定（`Chat:Model`、`Chat:Endpoint`，例如 Ollama 用 `http://localhost:11434/v1`），`SpeciesNet:HostRoot` 也可以寫在這裡。
-
-## 設定
-
-| 環境變數 | 預設 | 說明 |
-|---|---|---|
-| `SpeciesNet__HostRoot` | （空） | 掛進容器的照片資料夾。空白代表 SpeciesNet 直接跑在本機，可以讀任何路徑 |
-| `SpeciesNet__ContainerRoot` | `/photos` | 容器內的掛載點 |
-| `SpeciesNet__BaseUrl` | `http://localhost:8000` | SpeciesNet server 位址 |
+模型和端點改各自的 `appsettings.json`，例如 Ollama 把 `Chat:Endpoint` 設成 `http://localhost:11434/v1`。
 
 ## 已知限制
 
