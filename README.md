@@ -6,6 +6,8 @@
 AI 工具 / 範例 Client ──stdio => SpeciesNetMcp ──HTTP─ => SpeciesNet（Docker）
 ```
 
+![桌面版範例：上傳照片，LLM 呼叫 identify_photo 並回傳框圖](docs/images/desktop-chat.png)
+
 ## 工具
 
 | 工具 | 用途 |
@@ -56,3 +58,5 @@ dotnet run --project samples/SpeciesNetMcp.Chat --launch-profile http    # 網�
 - 只能辨識 `PHOTOS_DIR` 底下的照片；範例 Client 會把資料夾外的照片複製到 `PHOTOS_DIR/chat-uploads`，不會自動清除。
 - `scan_folder` 會在照片資料夾寫入 CSV，資料夾必須可寫入；同一個資料夾不要同時掃描兩次。
 - Linux 上畫框需要 fontconfig 和字型（`apt install libfontconfig1 fonts-dejavu-core`），沒有的話仍會回傳文字結果。
+
+截圖中的範例照片取自 SpeciesNet repo 的 test data（Apache 2.0）。
