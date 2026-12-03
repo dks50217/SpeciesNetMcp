@@ -1,0 +1,23 @@
+# SpeciesNet inference server for the MCP server.
+#
+#   set PHOTOS_DIR=D:\CameraTraps   (folder with your photos; mounted read-only)
+#   docker compose up -d --build
+#
+# The first start downloads the model (~250 MB); `docker compose logs -f` shows progress.
+
+name: speciesnet-mcp
+
+services:
+  speciesnet:
+    build:
+      context: docker
+      dockerfile: speciesnet.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - speciesnet-models:/root/.cache
+      - ${PHOTOS_DIR:?set PHOTOS_DIR to your photo folder}:/photos:ro
+
+volumes:
+  speciesnet-models:

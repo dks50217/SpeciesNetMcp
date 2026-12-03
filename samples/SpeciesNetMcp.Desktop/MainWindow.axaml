@@ -1,0 +1,62 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SpeciesNetMcp.Desktop.MainWindow"
+        Title="SpeciesNet"
+        Width="720" Height="820" MinWidth="420" MinHeight="480"
+        DragDrop.AllowDrop="True">
+
+    <Window.Styles>
+        <Style Selector="Border.user">
+            <Setter Property="Background" Value="#166534" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="TextElement.Foreground" Value="White" />
+        </Style>
+        <Style Selector="Border.bot">
+            <Setter Property="Background" Value="#F3F4F6" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="Border.user, Border.bot">
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="MaxWidth" Value="580" />
+        </Style>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Foreground" Value="#6B7280" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Padding="20,14" BorderBrush="#E5E7EB" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="SpeciesNet" FontSize="16" FontWeight="SemiBold" />
+                <TextBlock x:Name="Status" Classes="muted" Text="Connecting…" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" Padding="16,12" BorderBrush="#E5E7EB" BorderThickness="0,1,0,0">
+            <StackPanel Spacing="8">
+                <Border x:Name="Chip" IsVisible="False" HorizontalAlignment="Left"
+                        Background="#DCFCE7" CornerRadius="12" Padding="10,2,2,2">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock x:Name="ChipText" FontSize="12" VerticalAlignment="Center" />
+                        <Button Content="✕" Click="OnClearAttachment" Background="Transparent" Padding="6,2" FontSize="11" />
+                    </StackPanel>
+                </Border>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <Button Content="📎" Click="OnAttach" ToolTip.Tip="Attach a photo (or drop one on the window)" />
+                    <TextBox x:Name="Input" Grid.Column="1" PlaceholderText="Ask about wildlife photos…" />
+                    <Button x:Name="SendButton" Grid.Column="2" Content="Send" Classes="accent"
+                            IsDefault="True" IsEnabled="False" Click="OnSend" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer x:Name="Scroll">
+            <StackPanel x:Name="Messages" Margin="20" Spacing="10">
+                <TextBlock x:Name="Hint" Classes="muted" FontSize="13" TextWrapping="Wrap"
+                           Text="Drop a wildlife photo here and ask what it is, or ask me to scan a folder of camera-trap photos." />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

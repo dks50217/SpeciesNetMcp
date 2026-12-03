@@ -1,0 +1,128 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.tools, .muted, .hint {
+    color: #6b7280;
+    font-size: 0.85rem;
+}
+
+.log {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 1rem 0;
+}
+
+.bubble {
+    max-width: 85%;
+    margin: 0.4rem 0;
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.9rem;
+}
+
+.user {
+    margin-left: auto;
+    background: #166534;
+    color: #fff;
+}
+
+.bot {
+    background: #f3f4f6;
+}
+
+.text {
+    white-space: pre-wrap;
+}
+
+.attachment {
+    font-size: 0.85rem;
+    opacity: 0.85;
+}
+
+.tool {
+    font-family: ui-monospace, monospace;
+    font-size: 0.75rem;
+    color: #6b7280;
+    word-break: break-all;
+}
+
+.bubble img {
+    display: block;
+    max-width: 100%;
+    margin: 0.5rem 0;
+    border-radius: 0.5rem;
+}
+
+.composer {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 0 1.2rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.composer input {
+    flex: 1;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.6rem;
+    font: inherit;
+}
+
+.composer button[type=submit] {
+    padding: 0.6rem 1.1rem;
+    border: 0;
+    border-radius: 0.6rem;
+    background: #166534;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.composer button:disabled, .composer input:disabled {
+    opacity: 0.5;
+}
+
+.attach {
+    cursor: pointer;
+    font-size: 1.3rem;
+}
+
+/* The file input stays in the label (so clicking the clip opens it) but is not shown. */
+.attach ::deep input {
+    display: none;
+}
+
+.chip {
+    font-size: 0.8rem;
+    background: #dcfce7;
+    border-radius: 1rem;
+    padding: 0.2rem 0.6rem;
+    white-space: nowrap;
+}
+
+.chip button {
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.error {
+    color: #b91c1c;
+    margin: 0 0 0.8rem;
+}

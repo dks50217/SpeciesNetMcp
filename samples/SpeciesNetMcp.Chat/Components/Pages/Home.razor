@@ -1,0 +1,144 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using Microsoft.Extensions.AI
+@using ModelContextProtocol.Client
+@implements IDisposable
+@inject IChatClient Chat
+@inject McpClient Mcp
+@inject ChatSettings Settings
+
+<PageTitle>SpeciesNet Chat</PageTitle>
+
+<div class="page">
+    <header>
+        <strong>SpeciesNet Chat</strong>
+        <span class="tools">Tools: @string.Join(", ", Settings.Tools.Select(t => t.Name))</span>
+    </header>
+
+    @* column-reverse keeps the view pinned to the newest message without any JS. *@
+    <div class="log">
+        <div>
+            @if (_bubbles.Count == 0)
+            {
+                <p class="hint">Attach a wildlife photo and ask what it is, or ask me to scan a folder of camera-trap photos.</p>
+            }
+            @foreach (var b in _bubbles)
+            {
+                <div class="bubble @(b.Role == ChatRole.User ? "user" : "bot")">
+                    @if (b.Attachment is not null)
+                    {
+                        <div class="attachment">📎 @b.Attachment</div>
+                    }
+                    @foreach (var call in b.ToolCalls)
+                    {
+                        <div class="tool">🔧 @call</div>
+                    }
+                    @foreach (var img in b.Images)
+                    {
+                        <img src="@img" alt="Photo with detection boxes" />
+                    }
+                    @if (b.Text != "")
+                    {
+                        <div class="text">@b.Text</div>
+                    }
+                    else if (_busy && b == _bubbles[^1])
+                    {
+                        <div class="text muted">Thinking…</div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <form class="composer" @onsubmit="SendAsync">
+        <label class="attach" title="Attach a photo">
+            📎
+            <InputFile OnChange="AttachAsync" accept=".jpg,.jpeg,.png" />
+        </label>
+        @if (_attachmentName is not null)
+        {
+            <span class="chip">@_attachmentName <button type="button" @onclick="() => { _attachmentPath = _attachmentName = null; }">×</button></span>
+        }
+        <input @bind="_input" placeholder="Ask about wildlife photos…" disabled="@_busy" />
+        <button type="submit" disabled="@_busy">Send</button>
+    </form>
+    @if (_error is not null)
+    {
+        <p class="error">@_error</p>
+    }
+</div>
+
+@code {
+    private const long MaxUploadBytes = 20 * 1024 * 1024;
+
+    private const string Instructions = """
+        You help people identify wildlife in photos, especially camera-trap photos, with the SpeciesNet tools.
+        When the user attaches a photo, its absolute path is in the message: call identify_photo with it.
+        The tool's photo with boxes is shown to the user automatically, so just summarise the result.
+        For folders, call scan_folder repeatedly until remaining is 0 before answering, then use find_photos for specifics.
+        If the user mentions where the photos were taken, pass the ISO 3166-1 alpha-3 country code (Taiwan is TWN).
+        Give species names in the user's language, followed by the scientific name. Reply in the user's language.
+        """;
+
+    private readonly CancellationTokenSource _cts = new();
+    private readonly List<ChatMessage> _history = [new(ChatRole.System, Instructions)];
+    private readonly List<Bubble> _bubbles = [];
+    private string _input = "";
+    private string? _attachmentPath, _attachmentName, _error;
+    private bool _busy;
+
+    private async Task AttachAsync(InputFileChangeEventArgs e)
+    {
+        _error = null;
+        var extension = Path.GetExtension(e.File.Name).ToLowerInvariant();
+        if (extension is not (".jpg" or ".jpeg" or ".png") || e.File.Size > MaxUploadBytes)
+        {
+            _error = $"Pick a JPG or PNG up to {MaxUploadBytes / 1024 / 1024} MB.";
+            return;
+        }
+
+        // ponytail: uploads are never cleaned up; add a sweep if the folder grows.
+        Directory.CreateDirectory(Settings.UploadFolder);
+        var path = Path.Combine(Settings.UploadFolder, $"{Guid.NewGuid():N}{extension}"); // never trust the client's file name
+        await using (var file = File.Create(path))
+        {
+            await e.File.OpenReadStream(MaxUploadBytes, _cts.Token).CopyToAsync(file, _cts.Token);
+        }
+        (_attachmentPath, _attachmentName) = (path, e.File.Name);
+    }
+
+    private async Task SendAsync()
+    {
+        var text = _input.Trim();
+        if (_busy || (text == "" && _attachmentPath is null)) return;
+
+        var user = new Bubble(ChatRole.User) { Text = text, Attachment = _attachmentName };
+        // Forward slashes: models treat "\_" and friends as markdown escapes and drop the backslash.
+        // Windows accepts "/" as well, and the server normalises the path.
+        _history.Add(new ChatMessage(ChatRole.User,
+            _attachmentPath is null ? text : $"{text}\n\n[Attached photo: {_attachmentPath.Replace('\\', '/')}]".Trim()));
+        var reply = new Bubble(ChatRole.Assistant);
+        _bubbles.AddRange([user, reply]);
+        (_input, _attachmentPath, _attachmentName, _error, _busy) = ("", null, null, null, true);
+
+        try
+        {
+            var tools = Settings.Tools
+                .Select(t => (AITool)new ScreenTool(t, Mcp, reply, change => InvokeAsync(() => { change(); StateHasChanged(); })))
+                .ToList();
+            var response = await Chat.GetResponseAsync(_history, new ChatOptions { Tools = tools }, _cts.Token);
+            _history.AddRange(response.Messages);
+            reply.Text = response.Text;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            reply.Text = "Something went wrong: " + ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    public void Dispose() => _cts.Cancel();
+}

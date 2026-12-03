@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/SpeciesNetMcp.Chat/SpeciesNetMcp.Chat.csproj" />
+    <Project Path="samples/SpeciesNetMcp.Desktop/SpeciesNetMcp.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/SpeciesNetMcp/SpeciesNetMcp.csproj" />
+  </Folder>
+</Solution>
