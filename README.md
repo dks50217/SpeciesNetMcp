@@ -33,6 +33,17 @@ AI 工具 / 範例 Client ──stdio => SpeciesNetMcp ──HTTP─ => SpeciesN
    claude mcp add speciesnet -e SpeciesNet__HostRoot=D:\CameraTraps -- dotnet run --project <repo>/src/SpeciesNetMcp
    ```
 
+   Claude Desktop：先 `dotnet publish src/SpeciesNetMcp -c Release -o C:\Tools\SpeciesNetMcp`，再到 Settings → Developer → Edit Config，在 `mcpServers` 加入：
+
+   ```json
+   "speciesnet": {
+     "command": "C:\\Tools\\SpeciesNetMcp\\SpeciesNetMcp.exe",
+     "env": { "SpeciesNet__HostRoot": "D:\\CameraTraps" }
+   }
+   ```
+
+   存檔後從系統匣完全結束 Claude Desktop 再重開。照片要用路徑提供，直接貼進對話的圖片工具讀不到。
+
    其他 MCP client 用同樣的指令和環境變數。
 
 之後就能直接問：「掃描 D:\CameraTraps\CAM03，台灣拍的，有哪些動物？」
